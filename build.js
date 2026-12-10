@@ -27,7 +27,11 @@ const CITIES = [
 ];
 // Neighbourhoods with their own page and link, inside a city (their places stay in the city too).
 const AREAS = [
-  { id: 'chandni-chowk', label: 'Chandni Chowk', within: 'delhi', locality: 'New Delhi', region: 'Delhi', match: (p) => /Chandni Chowk/.test(p.area) },
+  {
+    id: 'chandni-chowk', label: 'Chandni Chowk', within: 'delhi', locality: 'New Delhi', region: 'Delhi', match: (p) => /Chandni Chowk/.test(p.area),
+    // A line after the intro, on this page only.
+    caution: 'In Chandni Chowk especially, always double-check. Some places are amazing; others will tell you anything to make a sale, including that there is no onion or garlic. If you are particular, confirm and ask around.',
+  },
 ];
 const START = 'gurgaon'; // where the map opens
 const SITE = 'https://iteachc.github.io/satvik-map/'; // for link previews
@@ -267,9 +271,9 @@ function page(only) {
     .replaceAll('{{DESCRIPTION}}', esc(description))
     .replaceAll('{{TOTAL}}', String(pagePlaces.length))
     .replaceAll('{{CITY_NAMES}}', esc(cityNames))
-    .replaceAll('{{ASK}}', pagePlaces.some((p) => p.fullySatvik && !p.found)
+    .replaceAll('{{ASK}}', (pagePlaces.some((p) => p.fullySatvik && !p.found)
       ? 'Unless marked <b>Fully satvik</b>, ask for no onion, no garlic when you order.'
-      : 'Ask for no onion, no garlic when you order.')
+      : 'Ask for no onion, no garlic when you order.') + (only?.caution ? ` ${esc(only.caution)}` : ''))
     .replaceAll('{{EATEN}}', eaten.replace(cityNames, esc(cityNames)))
     .replace('{{JUMP_CHIPS}}', jumpChips)
     .replace('{{TYPE_CHIPS}}', typeChips)
