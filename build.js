@@ -23,6 +23,7 @@ const CITIES = [
   { id: 'delhi', label: 'Delhi', locality: 'New Delhi', region: 'Delhi', match: (p) => p.city === 'Delhi NCR' && !/Gurugram/.test(p.area), trim: /,\s*New Delhi$/ },
   { id: 'baroda', label: 'Baroda', locality: 'Vadodara', region: 'Gujarat', match: (p) => p.city === 'Vadodara' },
   { id: 'hyderabad', label: 'Hyderabad', locality: 'Hyderabad', region: 'Telangana', match: (p) => p.city === 'Hyderabad' },
+  { id: 'vrindavan', label: 'Vrindavan', locality: 'Vrindavan', region: 'Uttar Pradesh', match: (p) => p.city === 'Vrindavan' },
 ];
 // Neighbourhoods with their own page and link, inside a city (their places stay in the city too).
 const AREAS = [
@@ -231,6 +232,7 @@ function page(only) {
   // Say plainly that these are places you've eaten at (New finds, when shown, are the exception).
   const eaten = foundCount
     ? `I've eaten at ${tried} of these ${pagePlaces.length} places in ${cityNames}; the rest are marked <b>New find</b>.`
+    : pagePlaces.length === 1 ? `I've eaten at this place in ${cityNames}.`
     : `I've eaten at every one of these ${pagePlaces.length} places, in ${cityNames}.`;
   const description = only
     ? `Satvik food: no onion, no garlic, no caffeine. ${tried} place${tried === 1 ? '' : 's'} in ${only.label} I've eaten at, on a map and as a list.`
