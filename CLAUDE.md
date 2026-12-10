@@ -45,7 +45,8 @@ Lessons from getting the previews to work:
 
 - Use the **"Satvik Map sites"** cloud environment: it allows `nominatim.openstreetmap.org`
   (place search), `tile.openstreetmap.org` (map tiles, for screenshots) and `iteachc.github.io`.
-  Google Maps and `share.google` links stay blocked.
+  `www.google.com` is allowed too, but the auto-mode safety check stopped repeated Google Maps
+  lookups; don't work around it. `share.google` links stay blocked.
 - Search Nominatim with a `viewbox` around the area and `bounded=1`, a real User-Agent, and at
   most one request a second. Use its lat/lon and say in `keep` that the pin is from OpenStreetMap.
 - Small shops are often not on OpenStreetMap. Then ask Ashish for an original photo (the phone
