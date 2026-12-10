@@ -24,6 +24,10 @@ const CITIES = [
   { id: 'baroda', label: 'Baroda', locality: 'Vadodara', region: 'Gujarat', match: (p) => p.city === 'Vadodara' },
   { id: 'hyderabad', label: 'Hyderabad', locality: 'Hyderabad', region: 'Telangana', match: (p) => p.city === 'Hyderabad' },
 ];
+// Neighbourhoods with their own page and link, inside a city (their places stay in the city too).
+const AREAS = [
+  { id: 'chandni-chowk', label: 'Chandni Chowk', within: 'delhi', locality: 'New Delhi', region: 'Delhi', match: (p) => /Chandni Chowk/.test(p.area) },
+];
 const START = 'gurgaon'; // where the map opens
 const SITE = 'https://iteachc.github.io/satvik-map/'; // for link previews
 // New finds (found: true) came from other guides, not your own list. They stay in the data but are left off
@@ -71,6 +75,8 @@ const cities = CITIES.map((c) => ({
   places: shown.filter(c.match).sort((a, b) => rank(b) - rank(a) || (b.rating ?? 0) - (a.rating ?? 0) || b.reviews - a.reviews),
 })).filter((c) => c.places.length);
 if (!cities.some((c) => c.id === START)) throw new Error(`START "${START}" has no places`);
+const areas = AREAS.map((a) => ({ ...a, places: (cities.find((c) => c.id === a.within)?.places || []).filter(a.match) }))
+  .filter((a) => a.places.length);
 
 // A pin far from the rest of its city is almost always a copy-paste slip in the coordinates.
 const median = (xs) => xs.slice().sort((a, b) => a - b)[Math.floor(xs.length / 2)];
@@ -210,7 +216,9 @@ function page(only) {
     ? navChip('../#all', '../#list', 'All India', shown.length)
       + cities.map((c) => (c.id === only.id
         ? chip(`data-jump="${c.id}" data-label="${esc(c.label)}"`, c.label, c.places.length, true)
-        : navChip(`../${c.id}/`, `../${c.id}/#list`, c.label, c.places.length))).join('')
+        : navChip(`../${c.id}/`, `../${c.id}/#list`, c.label, c.places.length))
+        // A neighbourhood page shows its own button, pressed, right after its city.
+        + (only.within === c.id ? chip(`data-jump="${only.id}" data-label="${esc(only.label)}"`, only.label, only.places.length, true) : '')).join('')
     : chip('data-jump="all" data-label="India"', 'All India', shown.length, false)
       + cities.map((c) => chip(`data-jump="${c.id}" data-label="${esc(c.label)}"`, c.label, c.places.length, c.id === START)).join('');
   const typeChips = chip('data-type="all"', 'All', null, true)
@@ -244,7 +252,7 @@ function page(only) {
   // Search Console / Bing Webmaster Tools ownership codes go on the main page only.
   const verify = only ? '' : (GOOGLE_VERIFY ? `<meta name="google-site-verification" content="${esc(GOOGLE_VERIFY)}">\n` : '')
     + (BING_VERIFY ? `<meta name="msvalidate.01" content="${esc(BING_VERIFY)}">\n` : '');
-  const cityLinks = `<p class="cities">Share a city: ${cities.map((c) => `<a href="${base}${c.id}/">${esc(c.label)}</a>`).join(' · ')}</p>`;
+  const cityLinks = `<p class="cities">Share a city: ${[...cities, ...areas].map((c) => `<a href="${base}${c.id}/">${esc(c.label)}</a>`).join(' · ')}</p>`;
 
   const html = template
     .replaceAll('{{TITLE}}', esc(only ? `${title} — The Satvik Map` : title))
@@ -281,14 +289,14 @@ function page(only) {
 fs.mkdirSync(path.join(root, 'docs'), { recursive: true });
 const out = path.join(root, 'docs', 'index.html');
 fs.writeFileSync(out, page(null));
-for (const c of cities) {
+for (const c of [...cities, ...areas]) {
   fs.mkdirSync(path.join(root, 'docs', c.id), { recursive: true });
   fs.writeFileSync(path.join(root, 'docs', c.id, 'index.html'), page(c));
 }
 // The list of pages for Google and Bing (submit it once in Search Console / Bing Webmaster Tools).
 fs.writeFileSync(path.join(root, 'docs', 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${[SITE, ...cities.map((c) => `${SITE}${c.id}/`)].map((u) => `  <url><loc>${u}</loc></url>`).join('\n')}
+${[SITE, ...[...cities, ...areas].map((c) => `${SITE}${c.id}/`)].map((u) => `  <url><loc>${u}</loc></url>`).join('\n')}
 </urlset>
 `);
 const foundCount = shown.filter((p) => p.found).length;
